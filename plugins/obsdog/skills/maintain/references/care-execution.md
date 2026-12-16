@@ -220,9 +220,14 @@ WAL lock diagnostics may name a competing PID with an OS basis. Missing ownershi
 has an explicit reason and transaction age can stay null. Same-PID sample span is
 not continuous lock age or proof of self-contention. Preserve drafts; never kill
 another writer, edit SQLite, delete events or change sync to force progress.
-Capture inventory includes effective title/source_path. A failed import preserves
-the original draft and structured recovery state; retry with that same draft and
-actor. Ordinary append failure does not promise a draft: inspect its reported
+Capture inventory includes effective title/source_path. On CLI v0.2.44+ a
+collision reports the input path, the absolute path captured at import (or null
+for an older relative draft), and the comparison key. Relative inputs can share
+a key across working directories. For an intentionally separate new document,
+inspect the match, then import with a distinct path or use explicit `--fork`
+when intentionally bypassing duplicate checks. To recover an existing capture,
+inspect `document drafts --draft ID` and use `document recover --draft ID` with
+the original actor. Recovery retains the original key and duplicate checks. Ordinary append failure does not promise a draft: inspect its reported
 base state, document status/read and original Care receipt before a new intent.
 
 General `space status` is a read-only snapshot. `space write-readiness` on CLI
@@ -294,3 +299,35 @@ warning predicate without taking the live default port. Ordinary automatic probe
 remain default-port-only. Follow the public [bounded reproduction guide](https://github.com/obsdoghq/obsdog-releases/blob/main/guides/accepted-work.md)
 for a noninteractive sentinel holder; verify the acquired signal, live test child
 and actual busy result before interpreting a sample.
+
+
+On CLI v0.2.44+, inspect `care_diagnostics.boundary_diff` for a refused
+document update. It shows the old/proposed counts and added, removed and changed
+boundaries with zero-based ordinals. Keep the current structure for edits.
+For a heading-led section at the end with at most 20 new blocks, pass just
+that section to `document append --id DOC --base-revision REV --file SECTION.md`
+with the same Space and author flags. Read the latest revision before a
+separate content edit.
+
+Keep stdout even when an update exits nonzero. With a private local working
+directory, a shell example is
+
+```sh
+umask 077
+if obsdog block update --space "$space" --id "$block" --base-revision "$revision" \
+    --file "$replacement" --reason "$reason" --actor-type agent --actor "$agent" \
+    --format json >update.json; then
+  status=0
+else
+  status=$?
+fi
+printf 'Exit status %s\n' "$status"
+jq '{ok, error, running_version, executable_path, diagnostics, timings, mutation_state}' update.json
+```
+
+On v0.2.44+, `diagnostics.total_wait_ms` covers the reservation including
+probes and backoff. Read each `attempts[]` in order for its interval
+(`start_offset_ms`, `elapsed_ms`) and writer sampled at its end. The separate
+`initial_writer_sample` precedes attempts. Adjacent samples may name the same
+PID. `transaction_age_ms: null` means the transaction hold time is unknown.
+Keep the response private because it can include local paths and draft metadata.

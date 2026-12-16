@@ -139,14 +139,21 @@ The allowed values and caller responsibilities are:
 | correctness | correct, partially_correct, incorrect, unverifiable | Assess the opened claims against evidence; downstream use is not required. |
 | freshness | current, review_due, stale, time_independent | Apply the relevant time/review policy; downstream use is not required. |
 
-For a used result, the order is `search` → `search open --run RUN --rank N` →
-`search use --run RUN --rank N` →
-`feedback add --run RUN --rank N --kind usefulness --value useful`.
-Choose `partially_useful` or `not_useful` instead when that is the observed
-outcome. Preserve Space and actor flags throughout; evaluator attribution
-is supplied separately. An opened but rejected result can instead receive
-`feedback add --run RUN --rank N --kind relevance --value irrelevant`, or the
-same exact target with `--value noise`, without `use`.
+For a used result, keep the same Space, run and global rank. Reuse the
+retrieval actor on search, open and use. Supply the evaluator on feedback.
+
+```sh
+obsdog search --space "$space" --query "example query" --actor-type agent --actor "$agent"
+obsdog search open --space "$space" --run "$run" --rank "$rank" --actor-type agent --actor "$agent"
+obsdog search use --space "$space" --run "$run" --rank "$rank" --actor-type agent --actor "$agent"
+obsdog feedback add --space "$space" --run "$run" --rank "$rank" \
+  --kind usefulness --value useful --reason "The opened revision supplied the prerequisite" \
+  --evaluator-type agent --evaluator "$agent"
+```
+
+Choose `partially_useful` or `not_useful` when that is the observed outcome.
+An opened but rejected result can receive relevance feedback with `--value
+irrelevant` or `--value noise` before any use.
 Never record fictitious use to unlock `not_useful`.
 
 The CLI enforces the recorded open/use preconditions. Claim evidence,
@@ -206,3 +213,33 @@ navigation. Use `block show --id BLOCK --revision REV` or advertised local MCP
 trace/request. Successful reads and writer availability remain separate facts.
 Default document list omits retired documents; use `--include-retired` only when
 an audit/recovery task needs them. Exact read/history remains available.
+
+
+When an observed search returns hits with `data.observation.use_available=false`
+and an empty `data.run_id`, use the selected hit's `next_read`. This example uses
+the first returned hit and reports a failed search separately.
+
+```sh
+if obsdog search --space "$space" --query "example query" --actor-type agent \
+    --actor "$agent" --format json >search.json; then
+  if jq -e '.data.observation.use_available == false and (.data.retrieval_run_id // "") == "" and .data.hits[0].next_read != null' search.json >/dev/null; then
+    block=$(jq -er '.data.hits[0].next_read.block_id' search.json) &&
+      revision=$(jq -er '.data.hits[0].next_read.revision_id' search.json) &&
+      obsdog block show --space "$space" --id "$block" --revision "$revision"
+  fi
+else
+  jq '.error' search.json
+fi
+```
+
+The exact read supplies content. An observed open requires a recorded run and
+global rank. If the original open returned content without committing its
+observation, retry that original open only when attribution is needed.
+
+The local search/open `budget_ms` is at most 750 ms, further bounded by the
+remaining shared admission allowance and the request deadline. The timer covers
+that reservation from immediately before the first writer probe until writer
+acquisition or refusal, including connection-pool wait, SQLite attempts, rollback,
+later probes and backoff. A cancellation or probe can finish after the allowance.
+Earlier Space opening, search/ranking, readback and work in an acquired transaction
+are outside that interval. `elapsed_ms` at the top of the CLI response is command time.
