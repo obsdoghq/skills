@@ -47,7 +47,11 @@ query hint, not an answer or proof of missing coverage.
 3. Choose from rank, document, block, exact revision, snippet, and matched labels.
 4. Open only a result actually placed in human view or agent context: `obsdog search open --space <space-id> --run <run-id> --rank <n> --actor-type agent --actor <agent-id>`. This records selection for that hit, not every returned result.
 5. Record `obsdog search use --space <space-id> --run <run-id> --rank <n> --type answer_evidence|citation|quote|copy|link --actor-type agent --actor <agent-id>` only when that exact revision materially supports the output.
-6. Use `obsdog trace show --space <space-id> --run <run-id>` when provenance or retrieval behavior needs inspection.
+6. When authorized, use `obsdog feedback add` with that run and rank for a
+   supported judgment. Check installed help for the rubric, value and actor flags.
+   Explain what worked or was missing in `--reason`. Keep the evaluation
+   independent of whether the hit was used.
+7. Use `obsdog trace show --space <space-id> --run <run-id>` when provenance or retrieval behavior needs inspection.
 
 Keep the same nonempty, non-sensitive agent ID across the task. CLI transport
 remains `cli`; an agent actor does not make it an MCP event. Check installed help
