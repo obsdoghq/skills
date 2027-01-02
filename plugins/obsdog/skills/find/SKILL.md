@@ -9,6 +9,19 @@ At task start, search for the question, project or component. Open matching note
 read the surrounding explanation, and follow links to related notes and sources.
 Apply that context to the work.
 
+## Record what the search contributed
+
+When supported, state the short task objective in the search intent field.
+Use only information suitable for the selected Space. Keep private deliberation,
+secrets and conversation transcripts out of intent and reasons.
+
+Acknowledge a received result page when requested. Open promising results.
+With authorized tools, record each exact result you applied and briefly explain
+what it changed. Once you can assess the outcome, record usefulness with
+a concrete reason, including an unhelpful result. Use relevance when you can
+judge only topical fit. Skip unsupported judgments and duplicate submissions.
+Opening a result alone never justifies declaring use.
+
 ## Search as questions arise
 
 Search again when a new question, component, error, term or source appears. Use

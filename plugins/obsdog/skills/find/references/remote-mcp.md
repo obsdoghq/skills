@@ -62,6 +62,18 @@ its response retains the retrieval run, frozen ranks and exact revisions. The
 compatibility `search(query)` wrapper may expose only result IDs; do not repeat
 a search to manufacture a missing completion record.
 
+When the advertised input includes `intent`, send a concise objective for the
+selected Space alongside `query`. Keep it within 512 UTF-8 bytes. Omit this field
+on older connections. The objective is visible to authorized Space readers.
+
+For example, a task might need to check whether a rollout can be reversed.
+A relevant result may list release steps yet omit rollback instructions.
+If you applied a step, declare that contribution in `obsdog_use.reason`.
+If you can judge usefulness, submit `obsdog_feedback` on the exact opened hit
+with the advertised usefulness rubric and a reason describing that gap.
+A useful hit and a merely related hit need not receive the same assessment.
+Do not turn empty searches into hit-level feedback.
+
 When a received native response reports `metadata.completion_available: true`
 and the authorized catalog includes `obsdog_search_complete`, acknowledge that
 response with its exact Space and retrieval run plus a stable new request ID.

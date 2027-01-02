@@ -1,5 +1,10 @@
 # Workflow changes
 
+## 0.3.38 — 2027-01-02
+
+Guide supported clients to record a brief search objective, the contribution of
+each applied result and separate usefulness or relevance judgments.
+
 ## 0.3.35 — 2026-10-28
 
 Route sessions without connected tools to an already installed CLI for the same
